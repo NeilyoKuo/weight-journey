@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="443 天減重與健康日誌趨勢儀表板（2025/10–2026/12，已去識別化）" />
+  <title>443 天減重與健康日誌｜體重・階段・習慣總覽</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --primary: #0d9488;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --primary-fg: #ffffff;
+      --blue: #2563eb;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --error: #dc2626;
+      --error-soft: rgba(220, 38, 38, 0.1);
+      --rose: #e11d48;
+      --violet: #7c3aed;
+      --grid-line: rgba(15, 23, 42, 0.08);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+    [data-theme="dark"] {
+      --background: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #263348;
+      --foreground: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --primary: #2dd4bf;
+      --primary-soft: rgba(45, 212, 191, 0.16);
+      --primary-fg: #042f2e;
+      --blue: #60a5fa;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --error: #ef4444;
+      --error-soft: rgba(239, 68, 68, 0.16);
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --grid-line: rgba(248, 250, 252, 0.09);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px 14px 48px; }
+    @media (min-width: 640px) { .container { padding: 24px 24px 56px; } }
+    .header-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .header-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--content); color: var(--muted); white-space: nowrap;
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+    .pill-success { background: var(--success-soft); color: var(--success); border-color: transparent; }
+    .pill-warning { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+    .pill-error { background: var(--error-soft); color: var(--error); border-color: transparent; }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--content); color: var(--foreground); font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--primary); }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-top: 14px; margin-top: 14px;
+      border-top: 1px solid var(--border); scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 8px 15px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 150ms;
+    }
+    .tab-btn:hover { color: var(--foreground); border-color: var(--primary); }
+    .tab-btn[aria-selected="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 180ms ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px;
+    }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .kpi-unit { font-size: 0.8rem; font-weight: 500; color: var(--muted); margin-left: 3px; }
+    .kpi-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .status-success .kpi-value { color: var(--success); }
+    .status-primary .kpi-value { color: var(--primary); }
+    .status-warning .kpi-value { color: var(--warning); }
+
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (min-width: 860px) { .two-col { grid-template-columns: 1fr 1fr; } }
+    .three-col { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (min-width: 860px) { .three-col { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .two-col .card, .three-col .card { margin-bottom: 0; }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .chart-wrap { position: relative; height: 290px; width: 100%; }
+    .chart-wrap.tall { height: 340px; }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--content);
+      color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 140ms;
+    }
+    .chip-btn:hover { color: var(--foreground); border-color: var(--primary); }
+    .chip-btn[data-active="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .insight-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .insight-item { padding: 12px 14px; border-radius: var(--radius-md); background: var(--content); border-left: 3px solid var(--border); }
+    .insight-item.success { border-left-color: var(--success); }
+    .insight-item.warning { border-left-color: var(--warning); }
+    .insight-item.primary { border-left-color: var(--primary); }
+    .insight-item-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .insight-item p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .table-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    select.select-input {
+      padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--content); color: var(--foreground); font-size: 13px; font-weight: 600;
+    }
+    .toggle-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
+    .toggle-label input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); max-height: 540px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+    thead th {
+      background: var(--content); color: var(--muted); font-weight: 700; text-align: center;
+      padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; position: sticky; top: 0; z-index: 1;
+    }
+    tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; font-variant-numeric: tabular-nums; }
+    tbody tr:hover { background: var(--content); }
+    .val-success { color: var(--success); font-weight: 700; }
+    .val-warning { color: var(--warning); font-weight: 700; }
+    .val-error { color: var(--error); font-weight: 700; }
+    .val-muted { color: var(--subtle); }
+    .footer-note { margin-top: 24px; text-align: center; font-size: 12px; color: var(--subtle); line-height: 1.7; }
+  </style>
+  <script>
+    (function () {
+      const saved = localStorage.getItem("wj-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header class="header-card">
+      <div class="header-top">
+        <div>
+          <div class="title-row">
+            <h1>443 天減重與健康日誌</h1>
+            <span class="pill pill-primary">2025/10 – 2026/12</span>
+            <span class="pill pill-success">累計 -15.2 kg（最低 59.0 kg）</span>
+            <span class="pill">已去識別化</span>
+          </div>
+          <p class="subtitle">
+            完整追蹤體重變化、各劑量階段成效、停滯期解析與飲水／運動／排便關聯（本頁僅供個人紀錄分析，不構成醫療建議）
+          </p>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button">
+          <span id="themeIcon">🌙</span><span id="themeText">深色模式</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">總覽與里程碑</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="phases">階段與月度趨勢</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="habits">生活習慣與反應</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="logs">每日紀錄瀏覽</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: Overview -->
+    <section id="tab-overview" class="tab-panel active" role="tabpanel">
+      <div class="kpi-grid">
+        <div class="kpi-card status-primary">
+          <div class="kpi-label"><span>最新體重</span><span class="pill pill-primary">Day 443</span></div>
+          <div class="kpi-value">60.6<span class="kpi-unit">kg</span></div>
+          <div class="kpi-meta"><span>2026/12/29</span><span>較 InBody -15.2 kg</span></div>
+        </div>
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>歷史新低</span><span class="pill pill-success">破 6 字頭</span></div>
+          <div class="kpi-value">59.0<span class="kpi-unit">kg</span></div>
+          <div class="kpi-meta"><span>2026/12/20</span><span>最高降幅 -22.2%</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>累計施打</span><span class="pill">6 階段</span></div>
+          <div class="kpi-value">63<span class="kpi-unit">針</span></div>
+          <div class="kpi-meta"><span>5mg×48 / 1mg×10</span><span>2.5mg×4 / 3mg×1</span></div>
+        </div>
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>運動達成率</span><span class="pill pill-success">優秀</span></div>
+          <div class="kpi-value">49.0<span class="kpi-unit">%</span></div>
+          <div class="kpi-meta"><span>217 / 443 天</span><span>約 3.4 天 / 週</span></div>
+        </div>
+        <div class="kpi-card status-success">
+          <div class="kpi-label"><span>排便順暢率</span><span class="pill">441 天紀錄</span></div>
+          <div class="kpi-value">80.7<span class="kpi-unit">%</span></div>
+          <div class="kpi-meta"><span>Y: 356 / N: 85</span><span>後期曾短暫下降</span></div>
+        </div>
+        <div class="kpi-card status-warning">
+          <div class="kpi-label"><span>日均飲水</span><span class="pill pill-warning">關鍵槓桿</span></div>
+          <div class="kpi-value">1,313<span class="kpi-unit">ml</span></div>
+          <div class="kpi-meta"><span>≥2000 ml 共 43 天</span><span>達標日均降 0.21kg</span></div>
+        </div>
+      </div>
+
+      <!-- Full Timeline Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">每日體重變化與 7 日移動平均曲線</h2>
+            <p class="card-desc">實線為 7 日均線、淡點為每日實測、紅點標示施打日、綠虛線為 60 kg 里程碑</p>
+          </div>
+          <div class="chip-group" id="rangeChips">
+            <button class="chip-btn" data-days="60" data-active="false" type="button">近 60 天</button>
+            <button class="chip-btn" data-days="180" data-active="false" type="button">近半年</button>
+            <button class="chip-btn" data-days="365" data-active="false" type="button">近 1 年</button>
+            <button class="chip-btn" data-days="999" data-active="true" type="button">全部 443 天</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="chartMainWeight"></canvas></div>
+      </div>
+
+      <!-- 3-Column Insights -->
+      <div class="three-col">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">🏆 減重成果亮點</h2></div>
+          <ul class="insight-list">
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>總降幅超過 20%</span><span>-15.2 ~ -16.8 kg</span></div>
+              <p>從起點 InBody 75.8 kg（第 1 天 77.6 kg）穩健下降至 2026/12/20 歷史低點 59.0 kg。</p>
+            </li>
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>整體耐受度佳</span><span>少數適應期不適</span></div>
+              <p>腸胃脹氣、反胃多集中在第 1 個月適應期，後期長期紀錄幾乎無明顯副作用。</p>
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">🔍 2026/08–10 停滯期解析</h2></div>
+          <ul class="insight-list">
+            <li class="insight-item warning">
+              <div class="insight-item-title"><span>轉換 1.0 mg＋習慣下滑</span><span>60.6–60.8 kg</span></div>
+              <p>8–10 月改打胰妥讚 1 mg（曾拉長至兩週一針），同時 8 月運動降至 7 天、排便率由 90% 跌至 56%。</p>
+            </li>
+            <li class="insight-item primary">
+              <div class="insight-item-title"><span>10 月底換回 5.0 mg 即突破</span><span>破 60 kg</span></div>
+              <p>恢復 5 mg 並拉回運動（12 月 55%）與排便（76%）後，11–12 月均重順利跌破 60 kg。</p>
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">💡 下階段維持與突破建議</h2></div>
+          <ul class="insight-list">
+            <li class="insight-item primary">
+              <div class="insight-item-title"><span>把日均飲水拉回 1,800–2,000 ml</span><span>6.5 倍降幅</span></div>
+              <p>實證數據顯示飲水 ≥2000 ml 隔日均降 0.21 kg，遠勝未達標日（-0.03 kg）且能改善排便。</p>
+            </li>
+            <li class="insight-item success">
+              <div class="insight-item-title"><span>安排新一次 InBody 驗收</span><span>保肌減脂</span></div>
+              <p>目前維持每週 3–4 次運動極佳，建議再測 InBody 對照起點 75.8 kg 的肌肉與體脂變化。</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Phases & Monthly -->
+    <section id="tab-phases" class="tab-panel" role="tabpanel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">每月平均體重演變（15 個月）</h2>
+              <p class="card-desc">清楚呈現 2026/08–10 平台期與 11–12 月再度下探</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartMonthlyWeight"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">每月運動率、排便率與日均飲水</h2>
+              <p class="card-desc">對照 2026/08–10 停滯期與生活習慣的同步波動</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartMonthlyHabits"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">六大用藥階段成效對照表</h2>
+            <p class="card-desc">依實際施打劑量切換自動切分之各階段減重效率</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>階段</th>
+                <th>藥劑與劑量</th>
+                <th>期間</th>
+                <th>天數 / 針數</th>
+                <th>起始 → 結束</th>
+                <th>區間最低</th>
+                <th>總變化</th>
+                <th>平均週降幅</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>階段 1</td><td><strong>起始 2.5 mg</strong></td><td>25/10/13 – 11/09</td><td>28 天 / 4 針</td><td>77.6 → 72.2 kg</td><td>71.9 kg</td><td class="val-success">-5.4 kg</td><td class="val-success">-1.35 kg/週</td></tr>
+              <tr><td>階段 2</td><td><strong>進階 5.0 mg（前期）</strong></td><td>25/11/10 – 26/02/01</td><td>84 天 / 12 針</td><td>72.8 → 66.0 kg</td><td>65.6 kg</td><td class="val-success">-6.8 kg</td><td class="val-success">-0.57 kg/週</td></tr>
+              <tr><td>階段 3</td><td><strong>殘劑 3.0 mg</strong></td><td>26/02/02 – 02/08</td><td>7 天 / 1 針</td><td>66.1 → 65.3 kg</td><td>65.3 kg</td><td class="val-success">-0.8 kg</td><td>-0.80 kg/週</td></tr>
+              <tr><td>階段 4</td><td><strong>進階 5.0 mg（中後期）</strong></td><td>26/02/09 – 08/02</td><td>175 天 / 29 針</td><td>65.5 → 60.0 kg</td><td>59.6 kg</td><td class="val-success">-5.5 kg</td><td class="val-success">-0.22 kg/週</td></tr>
+              <tr><td>階段 5</td><td><strong>轉換 胰妥讚 1.0 mg</strong></td><td>26/08/03 – 10/25</td><td>84 天 / 10 針</td><td>60.8 → 60.6 kg</td><td>59.9 kg</td><td class="val-warning">-0.2 kg</td><td class="val-warning">-0.02 kg/週（停滯）</td></tr>
+              <tr><td>階段 6</td><td><strong>換回 5.0 mg（最新）</strong></td><td>26/10/26 – 12/29</td><td>65 天 / 7 針</td><td>61.2 → 60.6 kg</td><td class="val-success">59.0 kg</td><td class="val-success">-0.6 kg</td><td>-0.06 kg/週（破 60）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Habits & Symptoms -->
+    <section id="tab-habits" class="tab-panel" role="tabpanel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">生活習慣 vs 隔日平均體重變化 (kg)</h2>
+              <p class="card-desc">負值越大代表隔日體重下降越明顯（以 443 天實測數據計算）</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartHabitDelta"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">身體狀況與常見反應天數統計</h2>
+              <p class="card-desc">依 443 天紀錄關鍵字統計（多數不適集中於起始期與生理期）</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartSymptoms"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Daily Logs Explorer -->
+    <section id="tab-logs" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="table-controls">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <label for="monthFilter" style="font-weight:600; font-size:13px;">篩選月份：</label>
+            <select id="monthFilter" class="select-input"></select>
+            <label class="toggle-label">
+              <input type="checkbox" id="shotsOnlyToggle" />
+              <span>僅顯示施打日（63 針）</span>
+            </label>
+          </div>
+          <span class="pill" id="logCountPill">共 443 筆</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>天數</th>
+                <th>日期</th>
+                <th>體重 (kg)</th>
+                <th>7 日均線</th>
+                <th>劑量 (mg)</th>
+                <th>飲水 (ml)</th>
+                <th>運動</th>
+                <th>排便</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      資料區間：2025/10/03 InBody 基準 ～ 2026/12/29（第 443 天）｜已完全去識別化並移除私密飲食／地點備註，且設定搜尋引擎不收錄（noindex）
+    </footer>
+  </div>
+
+  <script>
+    // Compact anonymized data: [day, date, weight, dose, water, ex(1/0), bowel]
+    const RAW = [[1,"2025-10-13",77.6,2.5,1750,1,"Y"],[2,"2025-10-14",76.6,null,2000,0,"Y"],[3,"2025-10-15",75.7,null,1800,1,"Y"],[4,"2025-10-16",75.5,null,2000,1,"Y"],[5,"2025-10-17",75.2,null,2200,1,"Y"],[6,"2025-10-18",74.2,null,2000,0,"Y"],[7,"2025-10-19",74.2,null,1500,0,"Y"],[8,"2025-10-20",75.2,2.5,1500,1,"Y"],[9,"2025-10-21",74.7,null,2200,1,"Y"],[10,"2025-10-22",74.5,null,2400,0,"Y"],[11,"2025-10-23",74.9,null,2750,1,"Y"],[12,"2025-10-24",73.9,null,1650,1,"N"],[13,"2025-10-25",74.0,null,2200,1,"Y"],[14,"2025-10-26",74.4,null,2000,1,"Y"],[15,"2025-10-27",74.5,2.5,2350,0,"N"],[16,"2025-10-28",74.1,null,2000,0,"Y"],[17,"2025-10-29",74.4,null,2200,0,"Y"],[18,"2025-10-30",73.8,null,2400,0,"Y"],[19,"2025-10-31",73.8,null,2500,1,"Y"],[20,"2025-11-01",73.3,null,1500,1,"Y"],[21,"2025-11-02",73.0,null,2000,1,"Y"],[22,"2025-11-03",73.0,2.5,2300,0,"Y"],[23,"2025-11-04",73.3,null,2600,1,"Y"],[24,"2025-11-05",72.9,null,1500,0,""],[25,"2025-11-06",72.8,null,2600,0,"Y"],[26,"2025-11-07",72.5,null,2500,1,"Y"],[27,"2025-11-08",71.9,null,1500,1,"Y"],[28,"2025-11-09",72.2,null,1600,0,"Y"],[29,"2025-11-10",72.8,5.0,2400,1,"Y"],[30,"2025-11-11",72.8,null,2200,1,"Y"],[31,"2025-11-12",72.1,null,1800,0,"Y"],[32,"2025-11-13",72.1,null,2800,0,"Y"],[33,"2025-11-14",72.2,null,2450,1,"N"],[34,"2025-11-15",71.8,null,1800,1,"Y"],[35,"2025-11-16",71.9,null,650,1,"Y"],[36,"2025-11-17",72.5,5.0,2400,1,"Y"],[37,"2025-11-18",72.5,null,2200,1,"Y"],[38,"2025-11-19",71.8,null,2000,1,"Y"],[39,"2025-11-20",71.6,null,2200,1,"Y"],[40,"2025-11-21",71.4,null,2300,1,"Y"],[41,"2025-11-22",71.2,null,750,1,"Y"],[42,"2025-11-23",71.2,null,2200,1,"Y"],[43,"2025-11-24",71.5,5.0,2400,1,"Y"],[44,"2025-11-25",71.3,null,2000,0,"Y"],[45,"2025-11-26",71.3,null,1800,1,"Y"],[46,"2025-11-27",70.9,null,1800,0,"Y"],[47,"2025-11-28",71.2,null,2150,1,"Y"],[48,"2025-11-29",70.7,null,1650,1,"Y"],[49,"2025-11-30",70.6,null,1500,0,"Y"],[50,"2025-12-01",71.0,5.0,2400,0,"Y"],[51,"2025-12-02",71.0,null,1800,0,"Y"],[52,"2025-12-03",70.5,null,2000,0,"Y"],[53,"2025-12-04",69.8,null,2300,0,"Y"],[54,"2025-12-05",69.9,null,2000,1,"Y"],[55,"2025-12-06",69.9,null,600,1,"Y"],[56,"2025-12-07",70.9,null,700,1,"Y"],[57,"2025-12-08",70.2,5.0,1600,1,"Y"],[58,"2025-12-09",70.1,null,1500,1,"Y"],[59,"2025-12-10",69.6,null,1850,0,"Y"],[60,"2025-12-11",69.6,null,1650,0,"Y"],[61,"2025-12-12",69.2,null,1500,1,"Y"],[62,"2025-12-13",69.5,null,1350,1,"N"],[63,"2025-12-14",69.4,null,567,1,"Y"],[64,"2025-12-15",69.4,5.0,1500,1,"Y"],[65,"2025-12-16",69.7,null,1800,1,"Y"],[66,"2025-12-17",69.4,null,1800,1,"Y"],[67,"2025-12-18",69.0,null,1800,0,"Y"],[68,"2025-12-19",69.4,null,1800,1,"Y"],[69,"2025-12-20",69.8,null,1800,0,"Y"],[70,"2025-12-21",68.5,null,550,1,"N"],[71,"2025-12-22",68.7,5.0,1600,1,"Y"],[72,"2025-12-23",68.8,null,1700,1,"Y"],[73,"2025-12-24",68.5,null,1600,1,"Y"],[74,"2025-12-25",68.0,null,1300,0,"Y"],[75,"2025-12-26",68.4,null,1500,1,"Y"],[76,"2025-12-27",67.8,null,1200,0,"Y"],[77,"2025-12-28",68.3,null,1500,1,"Y"],[78,"2025-12-29",68.5,5.0,1500,1,"Y"],[79,"2025-12-30",69.5,null,1800,1,"Y"],[80,"2025-12-31",68.7,null,1350,1,"Y"],[81,"2026-01-01",68.1,null,750,1,"Y"],[82,"2026-01-02",68.2,null,1200,0,"Y"],[83,"2026-01-03",68.5,null,600,1,"N"],[84,"2026-01-04",69.0,null,700,1,"Y"],[85,"2026-01-05",68.6,5.0,950,0,"Y"],[86,"2026-01-06",68.5,null,1000,1,"Y"],[87,"2026-01-07",68.0,null,900,0,"Y"],[88,"2026-01-08",67.7,null,700,0,"Y"],[89,"2026-01-09",67.7,null,1400,1,"Y"],[90,"2026-01-10",67.5,null,500,0,"Y"],[91,"2026-01-11",68.0,null,1300,1,"Y"],[92,"2026-01-12",68.0,5.0,650,0,"Y"],[93,"2026-01-13",67.7,null,1500,0,"Y"],[94,"2026-01-14",67.1,null,2000,0,"N"],[95,"2026-01-15",66.8,null,850,0,"Y"],[96,"2026-01-16",67.0,null,1500,1,"Y"],[97,"2026-01-17",66.9,null,2000,0,"Y"],[98,"2026-01-18",66.7,null,1700,1,"N"],[99,"2026-01-19",66.8,5.0,1600,0,"Y"],[100,"2026-01-20",66.3,null,1200,1,"N"],[101,"2026-01-21",66.3,null,1200,0,"Y"],[102,"2026-01-22",66.2,null,1500,0,"Y"],[103,"2026-01-23",65.8,null,1200,1,"Y"],[104,"2026-01-24",67.2,null,700,1,"N"],[105,"2026-01-25",66.1,null,850,1,"Y"],[106,"2026-01-26",66.1,5.0,1500,1,"Y"],[107,"2026-01-27",66.2,null,1200,1,"Y"],[108,"2026-01-28",65.6,null,1000,1,"Y"],[109,"2026-01-29",65.6,null,1000,0,"Y"],[110,"2026-01-30",65.9,null,1000,1,"Y"],[111,"2026-01-31",65.7,null,1500,1,"Y"],[112,"2026-02-01",66.0,null,800,0,"Y"],[113,"2026-02-02",66.1,3.0,1000,1,"N"],[114,"2026-02-03",66.0,null,1200,1,"Y"],[115,"2026-02-04",65.9,null,800,1,"Y"],[116,"2026-02-05",65.6,null,1500,0,"Y"],[117,"2026-02-06",65.4,null,850,1,"Y"],[118,"2026-02-07",65.4,null,500,0,"N"],[119,"2026-02-08",65.3,null,650,0,"N"],[120,"2026-02-09",65.5,5.0,1400,0,"Y"],[121,"2026-02-10",65.5,null,550,1,"Y"],[122,"2026-02-11",65.8,null,null,1,"Y"],[123,"2026-02-12",65.6,null,750,0,"Y"],[124,"2026-02-13",65.4,null,1200,1,"Y"],[125,"2026-02-14",65.8,null,1200,0,"Y"],[126,"2026-02-15",65.6,null,675,0,"N"],[127,"2026-02-16",65.4,5.0,900,0,"Y"],[128,"2026-02-17",65.8,null,433,0,"Y"],[129,"2026-02-18",65.6,null,533,0,"Y"],[130,"2026-02-19",65.0,null,500,1,"Y"],[131,"2026-02-20",65.3,null,1300,1,"Y"],[132,"2026-02-21",65.3,null,1200,0,"Y"],[133,"2026-02-22",65.5,null,1400,0,"Y"],[134,"2026-02-23",65.3,5.0,2000,0,"Y"],[135,"2026-02-24",65.5,null,1800,1,"Y"],[136,"2026-02-25",65.1,null,2000,0,"Y"],[137,"2026-02-26",65.2,null,1800,0,"Y"],[138,"2026-02-27",64.9,null,1000,1,"Y"],[139,"2026-02-28",65.5,5.0,null,1,"Y"],[140,"2026-03-01",64.8,null,1350,1,"Y"],[141,"2026-03-02",65.5,null,1200,1,"Y"],[142,"2026-03-03",65.5,null,1500,1,"Y"],[143,"2026-03-04",65.3,null,1500,0,"Y"],[144,"2026-03-05",64.9,null,1800,0,"Y"],[145,"2026-03-06",64.5,5.0,1800,1,"Y"],[146,"2026-03-07",64.7,null,1200,0,"Y"],[147,"2026-03-08",64.2,null,1000,1,"Y"],[148,"2026-03-09",64.5,null,1500,1,"Y"],[149,"2026-03-10",64.2,null,1800,1,"Y"],[150,"2026-03-11",64.0,5.0,1800,0,"Y"],[151,"2026-03-12",63.8,null,900,1,"Y"],[152,"2026-03-13",63.8,null,1200,1,"Y"],[153,"2026-03-14",63.7,null,800,1,"Y"],[154,"2026-03-15",64.1,null,827,0,"Y"],[155,"2026-03-16",64.7,null,800,0,"Y"],[156,"2026-03-17",64.9,5.0,1500,1,"Y"],[157,"2026-03-18",64.4,null,1800,0,"N"],[158,"2026-03-19",64.2,null,1500,0,"Y"],[159,"2026-03-20",64.0,null,1800,0,"Y"],[160,"2026-03-21",63.9,null,650,1,"N"],[161,"2026-03-22",63.8,null,540,1,"Y"],[162,"2026-03-23",64.4,null,1300,1,"Y"],[163,"2026-03-24",64.5,5.0,900,0,"Y"],[164,"2026-03-25",64.2,null,1650,1,"Y"],[165,"2026-03-26",63.5,null,950,0,"Y"],[166,"2026-03-27",63.5,null,1650,1,"Y"],[167,"2026-03-28",63.6,null,667,1,"Y"],[168,"2026-03-29",63.6,null,750,0,"Y"],[169,"2026-03-30",64.5,null,1500,1,"Y"],[170,"2026-03-31",64.5,5.0,1500,1,"Y"],[171,"2026-04-01",64.4,null,1500,0,"Y"],[172,"2026-04-02",64.0,null,667,0,"Y"],[173,"2026-04-03",64.2,null,890,1,"Y"],[174,"2026-04-04",64.4,null,600,1,"N"],[175,"2026-04-05",null,null,null,1,"N"],[176,"2026-04-06",null,null,625,0,"Y"],[177,"2026-04-07",64.5,5.0,675,1,"Y"],[178,"2026-04-08",64.4,null,675,1,"Y"],[179,"2026-04-09",64.4,null,1000,0,"Y"],[180,"2026-04-10",63.8,null,800,1,"Y"],[181,"2026-04-11",63.6,null,null,0,"N"],[182,"2026-04-12",null,5.0,null,1,"Y"],[183,"2026-04-13",63.6,null,1300,0,"Y"],[184,"2026-04-14",63.6,null,1200,0,"Y"],[185,"2026-04-15",63.5,null,1200,1,"Y"],[186,"2026-04-16",63.5,null,1950,0,"Y"],[187,"2026-04-17",63.6,5.0,1300,0,"Y"],[188,"2026-04-18",63.2,null,1200,1,"Y"],[189,"2026-04-19",63.0,null,null,1,"Y"],[190,"2026-04-20",63.1,null,1400,1,"Y"],[191,"2026-04-21",63.7,null,1300,1,"Y"],[192,"2026-04-22",63.2,5.0,1300,0,"Y"],[193,"2026-04-23",63.2,null,1400,0,"Y"],[194,"2026-04-24",62.5,null,725,0,"Y"],[195,"2026-04-25",62.3,null,1500,0,"Y"],[196,"2026-04-26",62.0,null,1900,0,"Y"],[197,"2026-04-27",61.9,null,1450,0,"N"],[198,"2026-04-28",null,5.0,1600,1,"N"],[199,"2026-04-29",62.2,null,1500,0,"Y"],[200,"2026-04-30",62.2,null,1500,0,"Y"],[201,"2026-05-01",61.9,null,600,1,"Y"],[202,"2026-05-02",62.4,null,600,1,"Y"],[203,"2026-05-03",61.8,null,1400,0,"Y"],[204,"2026-05-04",62.4,5.0,1500,1,"Y"],[205,"2026-05-05",62.9,null,950,1,"Y"],[206,"2026-05-06",62.3,null,1450,0,"Y"],[207,"2026-05-07",62.3,null,1800,0,"Y"],[208,"2026-05-08",62.3,null,850,1,"Y"],[209,"2026-05-09",62.7,null,null,1,"Y"],[210,"2026-05-10",null,5.0,null,1,"Y"],[211,"2026-05-11",62.9,null,1400,0,"Y"],[212,"2026-05-12",62.6,null,1400,1,"Y"],[213,"2026-05-13",62.2,null,1500,0,"N"],[214,"2026-05-14",62.3,null,1800,0,"Y"],[215,"2026-05-15",62.2,null,1000,0,"Y"],[216,"2026-05-16",61.7,5.0,1200,0,"N"],[217,"2026-05-17",62.2,null,null,0,"Y"],[218,"2026-05-18",61.9,null,1650,1,"Y"],[219,"2026-05-19",61.8,null,1500,0,"Y"],[220,"2026-05-20",61.8,null,1300,1,"Y"],[221,"2026-05-21",62.1,5.0,1300,0,"Y"],[222,"2026-05-22",61.9,null,1450,1,"Y"],[223,"2026-05-23",61.9,null,1400,1,"Y"],[224,"2026-05-24",61.9,null,null,1,"Y"],[225,"2026-05-25",61.8,null,1300,0,"Y"],[226,"2026-05-26",62.0,5.0,1800,1,"Y"],[227,"2026-05-27",61.5,null,2000,0,"Y"],[228,"2026-05-28",61.4,null,1500,0,"Y"],[229,"2026-05-29",60.9,null,1500,0,"Y"],[230,"2026-05-30",60.9,null,750,1,"Y"],[231,"2026-05-31",60.8,null,1000,0,"Y"],[232,"2026-06-01",61.2,5.0,1500,0,"Y"],[233,"2026-06-02",61.2,null,1250,1,"Y"],[234,"2026-06-03",61.0,null,1200,0,"Y"],[235,"2026-06-04",61.0,null,1000,0,"Y"],[236,"2026-06-05",60.9,null,1000,1,"Y"],[237,"2026-06-06",60.9,5.0,450,0,"Y"],[238,"2026-06-07",61.0,null,650,1,"Y"],[239,"2026-06-08",61.0,null,1500,1,"Y"],[240,"2026-06-09",61.2,null,1500,0,"Y"],[241,"2026-06-10",61.0,null,1000,0,"Y"],[242,"2026-06-11",61.0,5.0,1500,1,"Y"],[243,"2026-06-12",61.1,null,1300,1,"Y"],[244,"2026-06-13",60.5,null,1000,0,"Y"],[245,"2026-06-14",60.8,null,1000,0,"Y"],[246,"2026-06-15",60.7,null,1500,1,"Y"],[247,"2026-06-16",60.8,5.0,1400,1,"Y"],[248,"2026-06-17",60.7,null,1300,0,"Y"],[249,"2026-06-18",60.5,null,900,0,"Y"],[250,"2026-06-19",60.4,null,1000,1,"Y"],[251,"2026-06-20",60.3,null,1000,1,"Y"],[252,"2026-06-21",60.7,5.0,1300,1,"Y"],[253,"2026-06-22",60.7,null,1500,1,"Y"],[254,"2026-06-23",60.6,null,1400,1,"Y"],[255,"2026-06-24",59.9,null,1300,0,"Y"],[256,"2026-06-25",59.9,null,1500,0,"Y"],[257,"2026-06-26",59.9,null,750,1,"Y"],[258,"2026-06-27",60.0,null,500,1,"N"],[259,"2026-06-28",60.4,5.0,750,0,"N"],[260,"2026-06-29",60.5,null,1400,1,"Y"],[261,"2026-06-30",59.6,null,1500,1,"Y"],[262,"2026-07-01",59.8,null,875,1,"N"],[263,"2026-07-02",59.9,null,1200,0,"Y"],[264,"2026-07-03",60.0,null,1200,0,"Y"],[265,"2026-07-04",60.5,null,null,0,"Y"],[266,"2026-07-05",61.0,5.0,1400,1,"Y"],[267,"2026-07-06",61.0,null,1400,1,"Y"],[268,"2026-07-07",60.6,null,1200,1,"Y"],[269,"2026-07-08",60.5,null,500,1,"Y"],[270,"2026-07-09",59.9,null,1400,0,"Y"],[271,"2026-07-10",60.3,null,1300,0,"Y"],[272,"2026-07-11",59.9,null,1000,0,"Y"],[273,"2026-07-12",60.0,null,1500,0,"N"],[274,"2026-07-13",60.2,5.0,1300,1,"Y"],[275,"2026-07-14",59.9,null,1500,0,"Y"],[276,"2026-07-15",60.2,null,1300,1,"Y"],[277,"2026-07-16",60.2,null,1500,0,"Y"],[278,"2026-07-17",60.2,null,1000,0,"Y"],[279,"2026-07-18",59.9,null,500,0,"Y"],[280,"2026-07-19",60.3,null,1000,0,"Y"],[281,"2026-07-20",60.5,5.0,1400,1,"Y"],[282,"2026-07-21",60.5,null,1200,0,"Y"],[283,"2026-07-22",60.2,null,1200,1,"Y"],[284,"2026-07-23",59.9,null,1200,0,"N"],[285,"2026-07-24",60.2,null,1200,0,"Y"],[286,"2026-07-25",60.3,null,750,0,"N"],[287,"2026-07-26",60.1,null,1000,1,"Y"],[288,"2026-07-27",60.1,5.0,1300,1,"N"],[289,"2026-07-28",60.3,null,1000,1,"Y"],[290,"2026-07-29",60.2,null,1300,1,"Y"],[291,"2026-07-30",60.2,null,1200,0,"Y"],[292,"2026-07-31",60.4,null,1500,0,"Y"],[293,"2026-08-01",59.9,null,750,0,"N"],[294,"2026-08-02",60.0,null,400,1,"N"],[295,"2026-08-03",60.8,1.0,2000,1,"Y"],[296,"2026-08-04",60.5,null,1000,1,"N"],[297,"2026-08-05",61.2,null,null,0,"Y"],[298,"2026-08-06",61.2,null,633,0,"N"],[299,"2026-08-07",61.1,null,1800,0,"Y"],[300,"2026-08-08",61.1,null,1300,0,"Y"],[301,"2026-08-09",60.9,null,800,1,"N"],[302,"2026-08-10",61.0,1.0,1600,0,"N"],[303,"2026-08-11",60.9,null,500,1,"N"],[304,"2026-08-12",61.0,null,1500,0,"Y"],[305,"2026-08-13",61.0,null,750,0,"N"],[306,"2026-08-14",61.0,null,700,0,"N"],[307,"2026-08-15",60.9,null,1000,0,"N"],[308,"2026-08-16",61.0,null,1000,0,"Y"],[309,"2026-08-17",60.6,1.0,1000,1,"N"],[310,"2026-08-18",61.2,null,1000,0,"Y"],[311,"2026-08-19",61.2,null,1500,0,"Y"],[312,"2026-08-20",61.2,null,1500,0,"Y"],[313,"2026-08-21",61.2,null,1500,0,"Y"],[314,"2026-08-22",60.7,null,1500,1,"N"],[315,"2026-08-23",60.7,null,650,0,"Y"],[316,"2026-08-24",60.4,1.0,1000,0,"Y"],[317,"2026-08-25",60.7,null,1500,0,"Y"],[318,"2026-08-26",60.7,null,650,0,"Y"],[319,"2026-08-27",60.5,null,1500,0,"N"],[320,"2026-08-28",60.7,null,1000,0,"Y"],[321,"2026-08-29",60.2,null,1000,0,"N"],[322,"2026-08-30",61.0,null,1000,0,"N"],[323,"2026-08-31",61.3,1.0,800,0,"Y"],[324,"2026-09-01",61.2,null,900,0,"Y"],[325,"2026-09-02",60.6,null,1500,0,"N"],[326,"2026-09-03",60.6,null,1500,0,"Y"],[327,"2026-09-04",60.6,null,1500,1,"N"],[328,"2026-09-05",60.7,null,550,1,"N"],[329,"2026-09-06",60.9,null,1000,0,"N"],[330,"2026-09-07",61.2,1.0,1500,1,"Y"],[331,"2026-09-08",60.6,null,1000,1,"N"],[332,"2026-09-09",60.6,null,1800,0,"Y"],[333,"2026-09-10",60.6,null,1500,0,"Y"],[334,"2026-09-11",60.7,null,1500,1,"N"],[335,"2026-09-12",60.7,null,1000,0,"N"],[336,"2026-09-13",60.6,null,750,0,"N"],[337,"2026-09-14",60.8,null,1500,0,"Y"],[338,"2026-09-15",60.8,1.0,1500,1,"N"],[339,"2026-09-16",60.8,null,1000,0,"Y"],[340,"2026-09-17",60.8,null,1500,1,"Y"],[341,"2026-09-18",60.6,null,800,0,"Y"],[342,"2026-09-19",60.4,null,1000,0,"Y"],[343,"2026-09-20",60.5,null,800,1,"Y"],[344,"2026-09-21",60.8,null,1800,0,"Y"],[345,"2026-09-22",60.8,1.0,1500,1,"Y"],[346,"2026-09-23",60.2,null,1000,0,"Y"],[347,"2026-09-24",60.2,null,1000,0,"Y"],[348,"2026-09-25",60.2,null,null,1,"N"],[349,"2026-09-26",60.7,null,null,0,"N"],[350,"2026-09-27",60.7,null,700,1,"Y"],[351,"2026-09-28",60.5,null,700,0,"Y"],[352,"2026-09-29",60.7,null,1800,1,"N"],[353,"2026-09-30",60.5,null,1900,0,"Y"],[354,"2026-10-01",60.7,null,1000,0,"Y"],[355,"2026-10-02",61.3,null,1500,1,"Y"],[356,"2026-10-03",60.9,null,1000,0,"N"],[357,"2026-10-04",60.7,null,1000,0,"Y"],[358,"2026-10-05",60.8,1.0,633,1,"N"],[359,"2026-10-06",60.8,null,1900,0,"Y"],[360,"2026-10-07",60.9,null,1500,0,"Y"],[361,"2026-10-08",60.6,null,1500,0,"N"],[362,"2026-10-09",59.9,null,1500,0,"N"],[363,"2026-10-10",60.5,null,null,1,"N"],[364,"2026-10-11",59.9,null,1500,0,"Y"],[365,"2026-10-12",60.1,null,500,1,"Y"],[366,"2026-10-13",60.4,null,null,1,"Y"],[367,"2026-10-14",null,null,null,0,"Y"],[368,"2026-10-15",null,null,null,0,"N"],[369,"2026-10-16",null,null,null,0,"N"],[370,"2026-10-17",null,null,null,0,"N"],[371,"2026-10-18",61.9,null,null,0,"Y"],[372,"2026-10-19",61.6,1.0,1500,0,"Y"],[373,"2026-10-20",61.4,null,1250,1,"N"],[374,"2026-10-21",61.1,null,1500,0,"Y"],[375,"2026-10-22",60.8,null,1000,0,"Y"],[376,"2026-10-23",60.4,null,1000,0,"N"],[377,"2026-10-24",60.8,null,800,0,"N"],[378,"2026-10-25",60.6,null,700,0,"Y"],[379,"2026-10-26",61.2,5.0,700,1,"N"],[380,"2026-10-27",61.1,null,1800,1,"Y"],[381,"2026-10-28",60.8,null,1500,0,"Y"],[382,"2026-10-29",60.5,null,1500,0,"Y"],[383,"2026-10-30",60.4,null,1300,1,"Y"],[384,"2026-10-31",60.6,null,800,1,"N"],[385,"2026-11-01",60.6,null,550,1,"Y"],[386,"2026-11-02",60.8,5.0,1500,0,"N"],[387,"2026-11-03",60.5,null,1300,0,"Y"],[388,"2026-11-04",60.0,null,1700,0,"Y"],[389,"2026-11-05",59.8,null,1000,0,"Y"],[390,"2026-11-06",59.6,null,1300,1,"Y"],[391,"2026-11-07",59.6,null,700,0,"N"],[392,"2026-11-08",59.6,null,1200,1,"Y"],[393,"2026-11-09",59.8,5.0,1200,1,"N"],[394,"2026-11-10",59.8,null,null,1,"Y"],[395,"2026-11-11",59.8,null,1200,0,"Y"],[396,"2026-11-12",59.8,null,1500,0,"Y"],[397,"2026-11-13",59.9,null,2200,0,"Y"],[398,"2026-11-14",59.6,null,1000,0,"Y"],[399,"2026-11-15",59.4,null,700,0,"N"],[400,"2026-11-16",59.9,5.0,1200,0,"Y"],[401,"2026-11-17",59.6,null,1600,1,"N"],[402,"2026-11-18",59.3,null,1000,0,"Y"],[403,"2026-11-19",59.2,null,1500,0,"Y"],[404,"2026-11-20",59.6,null,null,1,"N"],[405,"2026-11-21",null,null,null,1,"N"],[406,"2026-11-22",null,null,null,1,"Y"],[407,"2026-11-23",60.5,null,1200,0,"Y"],[408,"2026-11-24",60.0,null,1500,1,"Y"],[409,"2026-11-25",59.5,null,1000,0,"Y"],[410,"2026-11-26",59.7,null,1300,0,"Y"],[411,"2026-11-27",59.6,null,750,1,"Y"],[412,"2026-11-28",60.1,null,null,0,"N"],[413,"2026-11-29",60.1,null,null,1,"N"],[414,"2026-11-30",60.3,null,1000,1,"Y"],[415,"2026-12-01",60.5,5.0,1500,1,"Y"],[416,"2026-12-02",60.2,null,1300,0,"Y"],[417,"2026-12-03",59.6,null,1000,0,"Y"],[418,"2026-12-04",59.6,null,1500,1,"Y"],[419,"2026-12-05",59.5,null,600,1,"Y"],[420,"2026-12-06",59.6,null,1000,0,"Y"],[421,"2026-12-07",59.1,null,1300,1,"Y"],[422,"2026-12-08",59.5,null,750,0,"Y"],[423,"2026-12-09",59.5,5.0,1500,1,"N"],[424,"2026-12-10",59.9,null,1500,0,"Y"],[425,"2026-12-11",59.5,null,1300,1,"Y"],[426,"2026-12-12",59.4,null,null,1,"N"],[427,"2026-12-13",59.6,null,550,0,"Y"],[428,"2026-12-14",59.7,null,1200,1,"Y"],[429,"2026-12-15",59.7,null,1000,1,"N"],[430,"2026-12-16",59.6,null,1000,0,"Y"],[431,"2026-12-17",59.6,null,1300,0,"Y"],[432,"2026-12-18",59.8,null,500,1,"Y"],[433,"2026-12-19",59.6,null,650,1,"N"],[434,"2026-12-20",59.0,5.0,500,0,"Y"],[435,"2026-12-21",59.6,null,1500,0,"Y"],[436,"2026-12-22",59.6,null,1500,0,"Y"],[437,"2026-12-23",59.7,null,1400,0,"Y"],[438,"2026-12-24",59.5,null,null,1,"Y"],[439,"2026-12-25",59.4,null,null,1,"N"],[440,"2026-12-26",null,null,null,1,"N"],[441,"2026-12-27",null,null,null,1,"Y"],[442,"2026-12-28",null,null,1400,1,"Y"],[443,"2026-12-29",60.6,null,null,0,""]];
+    const SYMPTOMS = {"打嗝/脹氣": 5, "反胃/噁心/想吐": 4, "胃痛/抽痛/不適": 3, "疲勞/嗜睡/睏": 3, "頭暈/頭痛": 0, "便秘/排便不順": 11, "經期/經痛": 15, "飢餓感/食慾回升": 15, "飽足感強/吃不下": 5};
+
+    // Compute 7-day rolling MA
+    const MA7 = RAW.map((r, idx) => {
+      if (r[2] == null) return null;
+      let sum = 0, cnt = 0;
+      for (let j = idx; j >= 0 && j >= idx - 6; j--) {
+        if (RAW[j][2] != null) { sum += RAW[j][2]; cnt++; }
+      }
+      return cnt ? +(sum / cnt).toFixed(2) : null;
+    });
+
+    // Theme
+    function getColors() {
+      const s = getComputedStyle(document.documentElement);
+      const g = (v) => s.getPropertyValue(v).trim();
+      return {
+        fg: g("--foreground"), muted: g("--muted"), grid: g("--grid-line"),
+        primary: g("--primary"), blue: g("--blue"), success: g("--success"),
+        warning: g("--warning"), error: g("--error"), rose: g("--rose"),
+        violet: g("--violet"), card: g("--card"), border: g("--border")
+      };
+    }
+    function updateThemeBtn() {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.getElementById("themeIcon").textContent = dark ? "☀️" : "🌙";
+      document.getElementById("themeText").textContent = dark ? "淺色模式" : "深色模式";
+    }
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("wj-theme", next);
+      updateThemeBtn();
+      renderAllCharts();
+    });
+    updateThemeBtn();
+
+    // Tabs
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    tabBtns.forEach((b) => b.addEventListener("click", () => {
+      const t = b.dataset.tab;
+      tabBtns.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      tabPanels.forEach((p) => p.classList.toggle("active", p.id === `tab-${t}`));
+      setTimeout(() => Object.values(charts).forEach((c) => c && c.resize()), 30);
+    }));
+
+    const charts = {};
+    let rangeDays = 999;
+
+    function baseOpts(c, extra = {}) {
+      return {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { position: "top", labels: { color: c.muted, usePointStyle: true, boxWidth: 8, padding: 12, font: { size: 12 } } },
+          tooltip: { backgroundColor: c.card, titleColor: c.fg, bodyColor: c.muted, borderColor: c.border, borderWidth: 1, padding: 10, cornerRadius: 8 }
+        },
+        scales: {
+          x: { ticks: { color: c.muted, font: { size: 11 } }, grid: { color: c.grid } },
+          y: { ticks: { color: c.muted, font: { size: 11 } }, grid: { color: c.grid } }
+        },
+        ...extra
+      };
+    }
+    function destroy(k) { if (charts[k]) { charts[k].destroy(); charts[k] = null; } }
+
+    function renderMainChart() {
+      const c = getColors();
+      const startIdx = rangeDays >= RAW.length ? 0 : Math.max(0, RAW.length - rangeDays);
+      const slice = RAW.slice(startIdx);
+      const maSlice = MA7.slice(startIdx);
+      const labels = slice.map((r) => r[1]);
+      const shotPts = slice.map((r) => (r[3] != null && r[2] != null ? r[2] : null));
+
+      destroy("main");
+      charts.main = new Chart(document.getElementById("chartMainWeight"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "每日實測 (kg)", data: slice.map((r) => r[2]), borderColor: "rgba(13,148,136,0.22)", backgroundColor: c.primary, pointRadius: slice.length > 200 ? 1.3 : 2.8, borderWidth: 1, spanGaps: true, tension: 0.15 },
+            { label: "7 日移動平均 (kg)", data: maSlice, borderColor: c.primary, backgroundColor: c.primary, pointRadius: 0, borderWidth: 2.8, spanGaps: true, tension: 0.3 },
+            { label: "施打日體重", data: shotPts, borderColor: c.rose, backgroundColor: c.rose, pointRadius: slice.length > 200 ? 3 : 4.5, showLine: false },
+            { label: "60 kg 里程碑", data: labels.map(() => 60), borderColor: c.success, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.5 }
+          ]
+        },
+        options: baseOpts(c, {
+          scales: {
+            x: { ticks: { color: c.muted, maxTicksLimit: 10 }, grid: { color: c.grid } },
+            y: { ticks: { color: c.muted, callback: (v) => `${v} kg` }, grid: { color: c.grid } }
+          }
+        })
+      });
+    }
+
+    function renderAllCharts() {
+      const c = getColors();
+      renderMainChart();
+
+      // Monthly aggregates
+      const mMap = new Map();
+      RAW.forEach((r) => {
+        const ym = r[1].slice(0, 7);
+        if (!mMap.has(ym)) mMap.set(ym, { ws: [], ex: 0, days: 0, by: 0, bn: 0, water: [] });
+        const m = mMap.get(ym);
+        m.days++;
+        if (r[2] != null) m.ws.push(r[2]);
+        if (r[5]) m.ex++;
+        if (r[6] === "Y") m.by++;
+        else if (r[6] === "N") m.bn++;
+        if (r[4] != null) m.water.push(r[4]);
+      });
+      const yms = Array.from(mMap.keys());
+      const mAvgW = yms.map((k) => +(mMap.get(k).ws.reduce((a,b)=>a+b,0) / mMap.get(k).ws.length).toFixed(2));
+      const mExPct = yms.map((k) => Math.round(mMap.get(k).ex / mMap.get(k).days * 100));
+      const mBowelPct = yms.map((k) => { const m = mMap.get(k); return Math.round(m.by / (m.by + m.bn) * 100); });
+      const mWater = yms.map((k) => Math.round(mMap.get(k).water.reduce((a,b)=>a+b,0) / mMap.get(k).water.length));
+
+      destroy("mWeight");
+      charts.mWeight = new Chart(document.getElementById("chartMonthlyWeight"), {
+        type: "line",
+        data: {
+          labels: yms.map((k) => k.slice(2)),
+          datasets: [
+            { label: "月均體重 (kg)", data: mAvgW, borderColor: c.primary, backgroundColor: c.primary, tension: 0.25, pointRadius: 4, borderWidth: 2.6 },
+            { label: "60 kg 基準線", data: yms.map(() => 60), borderColor: c.success, borderDash: [6, 5], pointRadius: 0, borderWidth: 1.4 }
+          ]
+        },
+        options: baseOpts(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: { min: 58, max: 76, ticks: { color: c.muted }, grid: { color: c.grid } }
+          }
+        })
+      });
+
+      destroy("mHabits");
+      charts.mHabits = new Chart(document.getElementById("chartMonthlyHabits"), {
+        type: "line",
+        data: {
+          labels: yms.map((k) => k.slice(2)),
+          datasets: [
+            { label: "運動率 (%)", data: mExPct, borderColor: c.blue, backgroundColor: c.blue, tension: 0.25, pointRadius: 3.5, borderWidth: 2.2, yAxisID: "y" },
+            { label: "排便率 (%)", data: mBowelPct, borderColor: c.success, backgroundColor: c.success, tension: 0.25, pointRadius: 3.5, borderWidth: 2.2, yAxisID: "y" },
+            { label: "日均飲水 (ml)", data: mWater, borderColor: c.warning, backgroundColor: c.warning, borderDash: [4, 3], tension: 0.25, pointRadius: 3, borderWidth: 2, yAxisID: "y1" }
+          ]
+        },
+        options: baseOpts(c, {
+          scales: {
+            x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+            y: { position: "left", min: 0, max: 105, ticks: { color: c.muted, callback: (v)=>v+"%" }, grid: { color: c.grid } },
+            y1: { position: "right", min: 800, max: 2300, ticks: { color: c.warning }, grid: { drawOnChartArea: false } }
+          }
+        })
+      });
+
+      // Habit next-day delta chart
+      destroy("habitDelta");
+      charts.habitDelta = new Chart(document.getElementById("chartHabitDelta"), {
+        type: "bar",
+        data: {
+          labels: ["飲水 ≥ 2000 ml", "有排便 (Y)", "有運動", "無運動", "飲水 < 2000 ml", "未排便 (N)"],
+          datasets: [{
+            label: "隔日平均體重變化 (kg)",
+            data: [-0.207, -0.070, -0.064, -0.038, -0.032, 0.044],
+            backgroundColor: [c.success, c.primary, c.blue, c.muted, c.warning, c.error],
+            borderRadius: 6
+          }]
+        },
+        options: baseOpts(c, {
+          indexAxis: "y",
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: c.card, titleColor: c.fg, bodyColor: c.muted, borderColor: c.border, borderWidth: 1 } },
+          scales: {
+            x: { ticks: { color: c.muted, callback: (v) => `${v} kg` }, grid: { color: c.grid } },
+            y: { ticks: { color: c.fg, font: { size: 12, weight: "600" } }, grid: { display: false } }
+          }
+        })
+      });
+
+      // Symptoms frequency chart
+      const symEntries = Object.entries(SYMPTOMS).filter(([,v]) => v > 0).sort((a,b) => b[1] - a[1]);
+      destroy("symptoms");
+      charts.symptoms = new Chart(document.getElementById("chartSymptoms"), {
+        type: "bar",
+        data: {
+          labels: symEntries.map(([k]) => k),
+          datasets: [{
+            label: "紀錄天數",
+            data: symEntries.map(([,v]) => v),
+            backgroundColor: c.rose,
+            borderRadius: 6
+          }]
+        },
+        options: baseOpts(c, {
+          indexAxis: "y",
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: c.card, titleColor: c.fg, bodyColor: c.muted, borderColor: c.border, borderWidth: 1 } },
+          scales: {
+            x: { ticks: { color: c.muted, stepSize: 3 }, grid: { color: c.grid } },
+            y: { ticks: { color: c.fg, font: { size: 12 } }, grid: { display: false } }
+          }
+        })
+      });
+    }
+
+    document.querySelectorAll("#rangeChips .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        rangeDays = Number(btn.dataset.days);
+        document.querySelectorAll("#rangeChips .chip-btn").forEach((b) => b.setAttribute("data-active", String(b === btn)));
+        renderMainChart();
+      });
+    });
+
+    // Daily Logs Table
+    const monthSelect = document.getElementById("monthFilter");
+    const uniqueMonths = Array.from(new Set(RAW.map((r) => r[1].slice(0, 7)))).reverse();
+    monthSelect.innerHTML = `<option value="all">全部月份 (443 天)</option>` + uniqueMonths.map((m) => `<option value="${m}">${m}</option>`).join("");
+
+    function renderLogs() {
+      const mVal = monthSelect.value;
+      const shotsOnly = document.getElementById("shotsOnlyToggle").checked;
+      const rows = RAW.map((r, i) => ({ r, ma: MA7[i] }))
+        .filter(({ r }) => (mVal === "all" || r[1].startsWith(mVal)) && (!shotsOnly || r[3] != null))
+        .reverse();
+      document.getElementById("logCountPill").textContent = `共 ${rows.length} 筆`;
+      document.getElementById("logsTableBody").innerHTML = rows.map(({ r, ma }) => `<tr>
+        <td>Day ${r[0]}</td>
+        <td>${r[1]}</td>
+        <td>${r[2] != null ? `<strong>${r[2].toFixed(1)}</strong>` : '<span class="val-muted">未量</span>'}</td>
+        <td class="val-muted">${ma != null ? ma.toFixed(2) : "—"}</td>
+        <td>${r[3] != null ? `<span class="pill pill-primary">${r[3]} mg</span>` : '<span class="val-muted">—</span>'}</td>
+        <td>${r[4] != null ? (r[4] >= 2000 ? `<span class="val-success">${r[4]}</span>` : r[4]) : '<span class="val-muted">—</span>'}</td>
+        <td>${r[5] ? '<span class="val-success">✓</span>' : '<span class="val-muted">—</span>'}</td>
+        <td>${r[6] === "Y" ? '<span class="val-success">Y</span>' : r[6] === "N" ? '<span class="val-error">N</span>' : '<span class="val-muted">—</span>'}</td>
+      </tr>`).join("");
+    }
+    monthSelect.addEventListener("change", renderLogs);
+    document.getElementById("shotsOnlyToggle").addEventListener("change", renderLogs);
+
+    renderLogs();
+    renderAllCharts();
+  </script>
+</body>
+</html>
